@@ -1,9 +1,11 @@
 {
   "domain": "relikt",
   "name": "Relikt",
-  "version": "0.1.0",
+  "codeowners": [],
   "config_flow": true,
-  "documentation": "https://relikt.pro",
+  "documentation": "https://github.com/r9430504-stack/relikt-homeassistant",
+  "integration_type": "service",
   "iot_class": "local_polling",
-  "integration_type": "service"
+  "issue_tracker": "https://github.com/r9430504-stack/relikt-homeassistant/issues",
+  "version": "0.1.0"
 }
