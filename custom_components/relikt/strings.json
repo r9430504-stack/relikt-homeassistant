@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Сервер Relikt",
+        "description": "Введите адрес дополнения Relikt в вашей домашней сети. Обычно это адрес самого Home Assistant и порт 8765.",
+        "data": {
+          "host": "Адрес (IP или имя)",
+          "port": "Порт"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось подключиться к дополнению Relikt. Проверьте адрес, порт и что дополнение запущено."
+    },
+    "abort": {
+      "already_configured": "Этот сервер Relikt уже добавлен."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "cloud_connection": {
+        "name": "Связь с облаком"
+      },
+      "linked": {
+        "name": "Подключено к аккаунту"
+      }
+    },
+    "sensor": {
+      "free": {
+        "name": "Свободно"
+      },
+      "used": {
+        "name": "Занято"
+      },
+      "total": {
+        "name": "Всего"
+      },
+      "files": {
+        "name": "Файлов"
+      }
+    }
+  }
+}

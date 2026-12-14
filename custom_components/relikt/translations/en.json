@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Relikt server",
+        "description": "Enter the address of the Relikt add-on on your home network. Usually this is the Home Assistant address and port 8765.",
+        "data": {
+          "host": "Address (IP or name)",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the Relikt add-on. Check the address and port, and that the add-on is running."
+    },
+    "abort": {
+      "already_configured": "This Relikt server is already added."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "cloud_connection": {
+        "name": "Cloud connection"
+      },
+      "linked": {
+        "name": "Linked to account"
+      }
+    },
+    "sensor": {
+      "free": {
+        "name": "Free"
+      },
+      "used": {
+        "name": "Used"
+      },
+      "total": {
+        "name": "Total"
+      },
+      "files": {
+        "name": "Files"
+      }
+    }
+  }
+}

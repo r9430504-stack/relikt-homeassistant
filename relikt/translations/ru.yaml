@@ -1,0 +1,12 @@
+configuration:
+  server:
+    name: Сервер Relikt
+    description: Адрес облака. Оставьте relikt.pro, если не запускали свой сервер Relikt.
+  name:
+    name: Имя устройства
+    description: Под этим именем сервер будет виден в Relikt.
+  folders:
+    name: Папки для файлов
+    description: Где хранить файлы облака. Только внутри /media или /share, например /media/relikt или папка на подключённом диске.
+network:
+  8765/tcp: Состояние хранилища для интеграции Relikt (только чтение)

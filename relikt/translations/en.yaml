@@ -1,0 +1,12 @@
+configuration:
+  server:
+    name: Relikt server
+    description: Cloud address. Keep relikt.pro unless you run your own Relikt server.
+  name:
+    name: Device name
+    description: The name this server will have in Relikt.
+  folders:
+    name: Storage folders
+    description: Where to keep cloud files. Only inside /media or /share, e.g. /media/relikt or a folder on an attached drive.
+network:
+  8765/tcp: Storage status for the Relikt integration (read-only)

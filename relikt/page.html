@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relikt</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --text: #16181d; --muted: #6b7280; --line: #e5e7eb; --accent: #2f6df6; --ok: #16a34a; --warn: #d97706; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111318; --card: #1b1e25; --text: #eceef2; --muted: #9aa1ad; --line: #2a2e37; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .status { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+  .code { font: 700 32px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; margin: 10px 0 14px; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; }
+  ol { margin: 8px 0 0; padding-left: 20px; } li { margin: 4px 0; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+  .folder + .folder { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .folder b { display: block; }
+  .hint { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Relikt</h1>
+  <p class="sub">Этот сервер хранит файлы вашего облака Relikt. Файлы зашифрованы и остаются у вас дома.</p>
+  <div id="app"><div class="card">Загрузка…</div></div>
+</main>
+<script>
+  const app = document.getElementById('app');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const size = (b) => (b >= 1024 ** 4 ? (b / 1024 ** 4).toFixed(2) + ' ТБ' : b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + ' ГБ' : (b / 1024 ** 2).toFixed(0) + ' МБ').replace('.', ',');
+  function files(n) {
+    const m10 = n % 10, m100 = n % 100;
+    const w = m10 === 1 && m100 !== 11 ? 'файл' : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? 'файла' : 'файлов';
+    return n + ' ' + w;
+  }
+  function render(s) {
+    let html = '';
+    if (!s.linked) {
+      if (s.link) {
+        html += `<div class="card"><div class="status"><span class="dot warn"></span>Сервер ещё не подключён к облаку</div>
+          <ol><li>Нажмите «Подключить» и войдите в свой аккаунт Relikt.</li><li>Проверьте, что на сайте показан этот же код.</li></ol>
+          <div class="code">${esc(s.link.code)}</div>
+          <a class="btn" href="${esc(s.link.url)}" target="_blank" rel="noopener">Подключить</a></div>`;
+      } else {
+        html += `<div class="card"><div class="status"><span class="dot warn"></span>Связываюсь с ${esc(s.server)}…</div>
+          <p class="hint">Если это сообщение не пропадает, проверьте, что у сервера есть доступ в интернет.</p></div>`;
+      }
+    } else {
+      html += `<div class="card"><div class="status"><span class="dot ${s.online ? 'ok' : 'warn'}"></span>${s.online ? 'Подключено к облаку' : 'Нет связи с облаком, переподключаюсь…'}</div>
+        <p class="hint">Устройство «${esc(s.name)}» видно в Relikt среди ваших устройств.</p></div>`;
+    }
+    const used = Math.max(0, s.total - s.free);
+    html += `<div class="card"><b>Место</b>
+      <div class="bar"><i style="width:${s.total ? Math.min(100, used / s.total * 100) : 0}%"></i></div>
+      <div class="row"><span>Свободно ${size(s.free)} из ${size(s.total)}</span><span>${files(s.files)} Relikt, ${size(s.used)}</span></div></div>`;
+    html += `<div class="card"><b>Папки</b>${s.roots.map((r) => `<div class="folder"><b>${esc(r.label)}</b>
+      <div class="row"><span>${r.online ? 'Свободно ' + size(r.free) : 'Недоступна'}</span><span>${files(r.files)}</span></div></div>`).join('') || '<p class="hint">Папки не выбраны.</p>'}
+      <p class="hint">Папки меняются на вкладке «Конфигурация» дополнения: можно выбрать любые папки внутри /media и /share, в том числе на подключённом диске.</p></div>`;
+    app.innerHTML = html;
+  }
+  async function tick() {
+    try { const r = await fetch('state', { cache: 'no-store' }); if (r.ok) render(await r.json()); } catch {}
+    setTimeout(tick, 3000);
+  }
+  tick();
+</script>
+</body>
+</html>
